@@ -1,41 +1,150 @@
 # dsa-core
 
-Standalone Java data structures and algorithms library implemented from scratch without built-in `java.util` collection classes (`List`, `ArrayList`, `LinkedList`, `Map`, `Set`, `Queue`, `Deque`, `PriorityQueue`).
+[![Java](https://img.shields.io/badge/Java-17%2B-orange)](#requirements)
+[![Tests](https://img.shields.io/badge/Tests-JUnit%205%20(41%20passing)-brightgreen)](#testing)
+[![Dependencies](https://img.shields.io/badge/Runtime%20Dependencies-None-blue)](#design-constraints)
 
-## Packages
+Standalone Java data structures and algorithms library built from scratch with **zero runtime dependencies** and **no built-in `java.util` collection types**.
 
-| Directory | Contents | Docs |
-|---|---|---|
-| `linkedlist/` | `SinglyLinkedList`, `DoublyLinkedList`, `CircularSinglyLinkedList`, `CircularDoublyLinkedList` | [linkedlist/README.md](linkedlist/README.md) |
-| `tree/` | `BinaryTree` (Pre/In/Post-order DFS, BFS, height, size) | [tree/README.md](tree/README.md) |
-| `graph/` | `Graph` (directed/undirected, weighted, DFS, BFS, shortest path, Dijkstra, Prim, Kruskal) | [graph/README.md](graph/README.md) |
-| `sorting/` | `Sorting` (bubble, insertion, selection, shell, merge, quick sort) | [sorting/README.md](sorting/README.md) |
-| `searching/` | `Searching` (linear search, binary search) | [searching/README.md](searching/README.md) |
+---
+
+## Table of Contents
+
+- [Design Constraints](#design-constraints)
+- [Project Structure](#project-structure)
+- [Requirements](#requirements)
+- [Installation & Building](#installation--building)
+- [API Reference](#api-reference)
+  - [linkedlist](#linkedlist)
+  - [tree](#tree)
+  - [graph](#graph)
+  - [sorting](#sorting)
+  - [searching](#searching)
+- [Error & Null-Safety Contracts](#error--null-safety-contracts)
+- [Testing](#testing)
+
+---
+
+## Design Constraints
+
+- **No `java.util` data structures**: none of `List`, `ArrayList`, `LinkedList`, `Map`, `HashMap`, `Set`, `HashSet`, `Queue`, `Deque`, `ArrayDeque`, `PriorityQueue`, `Arrays`, or `Collections` are used anywhere in the library or tests.
+- Allowed standard JDK utilities only: `java.util.Iterator`, `java.util.NoSuchElementException`, `java.util.Objects`, `java.util.function.Consumer`.
+- Collection/traversal return values use plain arrays (`Object[]` or typed inner-class arrays such as `Edge<T>[]`, `Distance<T>[]`, `MstEdge<T>[]`).
+- Each package directory is **self-contained** with no cross-package dependencies.
+
+---
+
+## Project Structure
+
+```text
+dsa-core/
+├── linkedlist/
+│   ├── LinkedList.java
+│   ├── SinglyLinkedList.java
+│   ├── DoublyLinkedList.java
+│   ├── CircularSinglyLinkedList.java
+│   ├── CircularDoublyLinkedList.java
+│   ├── LinkedListTest.java
+│   └── README.md
+├── tree/
+│   ├── BinaryTree.java
+│   ├── BinaryTreeTest.java
+│   └── README.md
+├── graph/
+│   ├── Graph.java
+│   ├── GraphTest.java
+│   └── README.md
+├── sorting/
+│   ├── Sorting.java
+│   ├── SortingTest.java
+│   └── README.md
+├── searching/
+│   ├── Searching.java
+│   ├── SearchingTest.java
+│   └── README.md
+├── lib/        # (gitignored) junit-platform-console-standalone jar
+├── out/        # (gitignored) compiled bytecode
+└── README.md
+```
+
+---
 
 ## Requirements
 
-- Java 17+ (`javac`, `java`)
-- Optional for running tests: `junit-platform-console-standalone-1.10.2.jar` placed in `lib/`
+| Tool | Version | Purpose |
+|---|---|---|
+| JDK (`javac`, `java`) | 17+ | Compile & run library (verified on JDK 25) |
+| JUnit Platform Console Standalone | 1.10.2 | Running unit tests only (`lib/`) |
 
-## Compile as a Library
+---
 
-Compile only the library source files (excluding `*Test.java`) into `out/`:
+## Installation & Building
 
-```powershell
-javac -d out (Get-ChildItem linkedlist,tree,graph,sorting,searching -Filter *.java | Where-Object { $_.Name -notlike '*Test.java' }).FullName
-```
-
-Use it from your own class:
+### Compile Library Classes Only (No Tests)
 
 ```powershell
-javac -cp out Main.java
-java -cp ".;out" Main
+$sources = Get-ChildItem linkedlist,tree,graph,sorting,searching -Filter *.java |
+           Where-Object { $_.Name -notlike '*Test.java' } |
+           ForEach-Object { $_.FullName }
+javac -d out $sources
 ```
 
-## Usage Examples
+### Package as a Reusable JAR
 
-### Linked List
+```powershell
+jar cf dsa-core.jar -C out .
+```
+
+### Consume from Another Project
+
+```powershell
+javac -cp dsa-core.jar Main.java
+java -cp ".;dsa-core.jar" Main
+```
+
+---
+
+## API Reference
+
+### `linkedlist`
+
+See [linkedlist/README.md](linkedlist/README.md).
+
+**Implementations** (all implement `linkedlist.LinkedList<T> extends Iterable<T>`):
+
+| Class | Internal Pointers | Extra Methods |
+|---|---|---|
+| `SinglyLinkedList<T>` | `head`, `tail` | — |
+| `DoublyLinkedList<T>` | `head`, `tail` | `Object[] toArrayReverse()` |
+| `CircularSinglyLinkedList<T>` | `tail` (`tail.next` is head) | `void rotate()` |
+| `CircularDoublyLinkedList<T>` | `head` (`head.prev` is tail) | `void rotateForward()`, `void rotateBackward()`, `Object[] toArrayReverse()` |
+
+**Note**: `linkedlist.LinkedList` shares its simple name with `java.util.LinkedList`; import only `linkedlist.LinkedList` or use the fully qualified name if both appear in the same file.
+
+**Method Signatures & Time Complexity (`LinkedList<T>`)**:
+
+| Signature | Singly | Doubly | Circular Singly | Circular Doubly |
+|---|---|---|---|---|
+| `void addFirst(T value)` | O(1) | O(1) | O(1) | O(1) |
+| `void addLast(T value)` | O(1) | O(1) | O(1) | O(1) |
+| `void addAt(int index, T value)` | O(n) | O(n) | O(n) | O(n) |
+| `T removeFirst()` | O(1) | O(1) | O(1) | O(1) |
+| `T removeLast()` | O(n) | O(1) | O(n) | O(1) |
+| `T removeAt(int index)` | O(n) | O(n) | O(n) | O(n) |
+| `T get(int index)` | O(n) | O(n)* | O(n) | O(n)* |
+| `T getFirst()` / `T getLast()` | O(1) | O(1) | O(1) | O(1) |
+| `int indexOf(T value)` | O(n) | O(n) | O(n) | O(n) |
+| `boolean contains(T value)` | O(n) | O(n) | O(n) | O(n) |
+| `void reverse()` | O(n) | O(n) | O(n) | O(n) |
+| `void clear()` | O(1) | O(1) | O(1) | O(1) |
+| `int size()` / `boolean isEmpty()` | O(1) | O(1) | O(1) | O(1) |
+| `Object[] toArray()` | O(n) | O(n) | O(n) | O(n) |
+| `Iterator<T> iterator()` | O(1) step | O(1) step | O(1) step | O(1) step |
+
+*\*`DoublyLinkedList` and `CircularDoublyLinkedList` traverse from the closer end (`index < size / 2`).*
+
 ```java
+import linkedlist.CircularDoublyLinkedList;
 import linkedlist.DoublyLinkedList;
 import linkedlist.LinkedList;
 
@@ -44,23 +153,107 @@ list.addFirst(1);
 list.addLast(3);
 list.addAt(1, 2);
 list.reverse();
-Object[] values = list.toArray(); // [3, 2, 1]
+Object[] forward = list.toArray();                    // [3, 2, 1]
+Object[] back = ((DoublyLinkedList<Integer>) list).toArrayReverse(); // [1, 2, 3]
+
+CircularDoublyLinkedList<String> ring = new CircularDoublyLinkedList<>();
+ring.addLast("A"); ring.addLast("B"); ring.addLast("C");
+ring.rotateForward();                                 // ["B", "C", "A"]
+ring.rotateBackward();                                // ["A", "B", "C"]
 ```
 
-### Binary Tree
+---
+
+### `tree`
+
+See [tree/README.md](tree/README.md).
+
+**Classes**:
+- `tree.BinaryTree<T>`
+- `tree.BinaryTree.Node<T>` (`getValue()`, `getLeft()`, `getRight()`, `setLeft(Node<T>)`, `setRight(Node<T>)`)
+
+**Constructors**:
+- `new BinaryTree<>()` — empty tree
+- `new BinaryTree<>(T rootValue)` — single-node tree
+- `new BinaryTree<>(Node<T> root)` — wraps existing node hierarchy
+
+**Method Signatures & Complexity**:
+
+| Signature | Order / Behavior | Time | Space |
+|---|---|---|---|
+| `Node<T> getRoot()` / `void setRoot(Node<T>)` | Root accessor/mutator | O(1) | O(1) |
+| `boolean isEmpty()` | `root == null` | O(1) | O(1) |
+| `void insertLeft(Node<T> parent, T value)` | Replaces left child of `parent` | O(1) | O(1) |
+| `void insertRight(Node<T> parent, T value)` | Replaces right child of `parent` | O(1) | O(1) |
+| `Object[] dfsPreOrder()` | Root → Left → Right | O(n) | O(n) |
+| `Object[] dfsInOrder()` | Left → Root → Right | O(n) | O(n) |
+| `Object[] dfsPostOrder()` | Left → Right → Root | O(n) | O(n) |
+| `Object[] bfs()` | Level-order (fixed-size array queue) | O(n) | O(n) |
+| `void forEachPreOrder(Consumer<T> action)` | Callback, Root → Left → Right | O(n) | O(h) |
+| `void forEachInOrder(Consumer<T> action)` | Callback, Left → Root → Right | O(n) | O(h) |
+| `void forEachPostOrder(Consumer<T> action)` | Callback, Left → Right → Root | O(n) | O(h) |
+| `int height()` | `-1` if empty, `0` for single node | O(n) | O(h) |
+| `int size()` | Node count | O(n) | O(h) |
+| `String toString()` | Unicode box-drawing representation | O(n) | O(n) |
+
 ```java
 import tree.BinaryTree;
 
 BinaryTree<Integer> tree = new BinaryTree<>(1);
 tree.insertLeft(tree.getRoot(), 2);
 tree.insertRight(tree.getRoot(), 3);
+
 Object[] pre  = tree.dfsPreOrder();  // [1, 2, 3]
 Object[] in   = tree.dfsInOrder();   // [2, 1, 3]
 Object[] post = tree.dfsPostOrder(); // [2, 3, 1]
 Object[] bfs  = tree.bfs();          // [1, 2, 3]
 ```
 
-### Graph
+---
+
+### `graph`
+
+See [graph/README.md](graph/README.md).
+
+Implemented using manual singly linked vertex lists and per-vertex singly linked adjacency edge lists.
+
+**Constructors**:
+- `new Graph<>()` — undirected weighted graph
+- `new Graph<>(boolean directed)` — directed or undirected weighted graph
+
+**Public Inner Types**:
+- `Graph.Edge<T>` — `T getTarget()`, `double getWeight()`, `equals`, `hashCode`
+- `Graph.Distance<T>` — `T getVertex()`, `double getDistance()`
+- `Graph.MstEdge<T>` — `T getFrom()`, `T getTo()`, `double getWeight()`, `toString`
+
+**Method Signatures & Complexity**:
+
+| Signature | Time | Notes |
+|---|---|---|
+| `void addVertex(T vertex)` | O(V) | No-op if vertex already exists |
+| `void addEdge(T from, T to)` | O(V + deg) | Default weight `1.0`; auto-creates vertices |
+| `void addEdge(T from, T to, double weight)` | O(V + deg) | Deduplicates identical `(target, weight)` edges |
+| `void removeEdge(T from, T to)` | O(V + deg) | Removes both directions when undirected |
+| `void removeVertex(T vertex)` | O(V + E) | Removes vertex and all incident edges |
+| `Object[] getVertices()` | O(V) | Snapshot array of vertices |
+| `Edge<T>[] getEdges(T vertex)` | O(V + deg) | Empty array if vertex absent |
+| `boolean hasVertex(T vertex)` | O(V) | — |
+| `boolean hasEdge(T from, T to)` | O(V + deg) | — |
+| `int vertexCount()` | O(1) | — |
+| `int edgeCount()` | O(V) | Undirected edges counted once |
+| `boolean isDirected()` | O(1) | — |
+| `Object[] dfs(T start)` | O(V² + E) | Recursive DFS; empty array if `start` absent |
+| `Object[] dfsIterative(T start)` | O(V² + E) | Iterative DFS with array stack |
+| `Object[] bfs(T start)` | O(V² + E) | BFS with array queue |
+| `void forEachDfs(T start, Consumer<T> action)` | O(V² + E) | — |
+| `void forEachBfs(T start, Consumer<T> action)` | O(V² + E) | — |
+| `Object[] shortestPath(T from, T to)` | O(V² + E) | Unweighted shortest path via BFS; empty if unreachable |
+| `Distance<T>[] dijkstra(T start)` | O(V² + E) | Non-negative edge weights; unreachable = `Double.POSITIVE_INFINITY` |
+| `MstEdge<T>[] prim(T start)` | O(V² + E) | Undirected only; covers reachable component from `start` |
+| `MstEdge<T>[] kruskal()` | O(E²) | Undirected only; insertion sort + DSU (path halving & union by rank) |
+
+*Note: Complexity reflects linear vertex-index lookups (`indexOf`) used in place of `HashMap`.*
+
 ```java
 import graph.Graph;
 
@@ -71,26 +264,103 @@ g.addEdge("B", "C", 1);
 g.addEdge("C", "D", 3);
 
 Object[] path = g.shortestPath("A", "D");
-Graph.Distance<String>[] dist = g.dijkstra("A");
-Graph.MstEdge<String>[] mstPrim = g.prim("A");
-Graph.MstEdge<String>[] mstKruskal = g.kruskal();
+Graph.Distance<String>[] distances = g.dijkstra("A");
+Graph.MstEdge<String>[] primMst = g.prim("A");
+Graph.MstEdge<String>[] kruskalMst = g.kruskal();
 ```
 
-### Sorting & Searching
+---
+
+### `sorting`
+
+See [sorting/README.md](sorting/README.md).
+
+Non-instantiable utility class `sorting.Sorting`. All methods sort **in place** on `<T extends Comparable<T>> T[]`.
+
+| Signature | Best | Average | Worst | Extra Space | Stable | Implementation Detail |
+|---|---|---|---|---|---|---|
+| `bubbleSort(T[] arr)` | O(n) | O(n²) | O(n²) | O(1) | Yes | Early-exit `swapped` flag |
+| `insertionSort(T[] arr)` | O(n) | O(n²) | O(n²) | O(1) | Yes | Shift-based insertion |
+| `selectionSort(T[] arr)` | O(n²) | O(n²) | O(n²) | O(1) | No | At most `n - 1` swaps |
+| `shellSort(T[] arr)` | O(n log n) | O(n^1.5) | O(n²) | O(1) | No | Halving gap sequence (`n / 2`) |
+| `mergeSort(T[] arr)` | O(n log n) | O(n log n) | O(n log n) | O(n) | Yes | Single auxiliary array allocated once |
+| `quickSort(T[] arr)` | O(n log n) | O(n log n) | O(n²) | O(log n) | No | Hoare-style partition, middle pivot |
+
 ```java
 import sorting.Sorting;
-import searching.Searching;
 
-Integer[] arr = {64, 25, 12, 22, 11};
-Sorting.mergeSort(arr);                  // [11, 12, 22, 25, 64]
-int idx = Searching.binarySearch(arr, 22); // 2
+Integer[] nums = {64, 25, 12, 22, 11};
+Sorting.mergeSort(nums); // [11, 12, 22, 25, 64]
+
+String[] words = {"pear", "apple", "orange", "banana"};
+Sorting.quickSort(words); // ["apple", "banana", "orange", "pear"]
 ```
 
-## Running All Tests
+---
+
+### `searching`
+
+See [searching/README.md](searching/README.md).
+
+Non-instantiable utility class `searching.Searching`. Returns zero-based index or `-1` if not found.
+
+| Signature | Time | Space | Precondition |
+|---|---|---|---|
+| `<T> int linearSearch(T[] arr, T target)` | O(n) | O(1) | Any array (supports `null` elements and target) |
+| `<T extends Comparable<T>> int binarySearch(T[] arr, T target)` | O(log n) | O(1) | Array must be sorted in ascending order |
+
+```java
+import searching.Searching;
+
+Integer[] unsorted = {7, 2, null, 9};
+int a = Searching.linearSearch(unsorted, null); // 2
+
+Integer[] sorted = {1, 3, 5, 7, 9, 11};
+int b = Searching.binarySearch(sorted, 7);      // 3
+```
+
+---
+
+## Error & Null-Safety Contracts
+
+| Component | Condition | Behavior |
+|---|---|---|
+| `LinkedList` | `removeFirst` / `removeLast` / `getFirst` / `getLast` on empty list | Throws `NoSuchElementException` |
+| `LinkedList` | `get` / `removeAt` with `index < 0` or `index >= size` | Throws `IndexOutOfBoundsException` |
+| `LinkedList` | `addAt` with `index < 0` or `index > size` | Throws `IndexOutOfBoundsException` |
+| `LinkedList` | `next()` when iterator exhausted | Throws `NoSuchElementException` |
+| `LinkedList` | `null` elements stored and searched | Supported via `Objects.equals` |
+| `BinaryTree` | `insertLeft(null, v)` / `insertRight(null, v)` | Throws `IllegalArgumentException` |
+| `Graph` | `prim(start)` / `kruskal()` on directed graph | Throws `IllegalStateException` |
+| `Graph` | Traversal / `dijkstra` / `prim` with unknown start vertex | Returns empty array |
+| `Graph` | `shortestPath` with unknown or unreachable vertex | Returns empty array |
+| `Sorting` | `arr == null` or `arr.length <= 1` | No-op return (elements must be non-null) |
+| `Searching` | `linearSearch(null, x)` | Returns `-1` |
+| `Searching` | `binarySearch(null, x)` or `binarySearch(arr, null)` | Returns `-1` |
+
+---
+
+## Testing
+
+All 5 packages include JUnit 5 test suites (41 tests total):
+
+| Suite | Tests | Coverage |
+|---|---|---|
+| `linkedlist.LinkedListTest` | 8 | Empty, single, add/get/remove, bounds, null values, reverse/reuse, iterator, rotate, `toString` |
+| `tree.BinaryTreeTest` | 11 | Empty, single, insert left/right, null guards, Pre/In/Post DFS, BFS, `forEach*`, height, size |
+| `graph.GraphTest` | 13 | Directed/undirected, weighted edges, remove edge/vertex, DFS/BFS, shortest path, Dijkstra, Prim, Kruskal, edge cases |
+| `sorting.SortingTest` | 7 | All 6 sorts across null, empty, single, sorted, reversed, duplicates, negative/mixed ints, strings |
+| `searching.SearchingTest` | 2 | Linear & binary search across null, empty, single, boundaries, misses, strings |
+
+### Run Full Suite
 
 ```powershell
 javac -cp lib\junit-platform-console-standalone-1.10.2.jar -d out linkedlist\*.java tree\*.java graph\*.java sorting\*.java searching\*.java
 java -jar lib\junit-platform-console-standalone-1.10.2.jar execute -cp out --scan-class-path
 ```
 
-To run a single test class, replace `--scan-class-path` with `--select-class <package>.<TestClass>` (e.g., `--select-class graph.GraphTest`).
+### Run a Single Test Class
+
+```powershell
+java -jar lib\junit-platform-console-standalone-1.10.2.jar execute -cp out --select-class graph.GraphTest
+```
