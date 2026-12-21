@@ -1,4 +1,4 @@
-package com.dsa;
+package tree;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -10,6 +10,10 @@ class BinaryTreeTest {
         assertTrue(tree.isEmpty());
         assertEquals(0, tree.size());
         assertEquals(-1, tree.height());
+        assertArrayEquals(new Object[]{}, tree.dfsPreOrder());
+        assertArrayEquals(new Object[]{}, tree.dfsInOrder());
+        assertArrayEquals(new Object[]{}, tree.dfsPostOrder());
+        assertArrayEquals(new Object[]{}, tree.bfs());
     }
 
     @Test void testSingleNode() {
@@ -18,6 +22,7 @@ class BinaryTreeTest {
         assertEquals(1, tree.size());
         assertEquals(0, tree.height());
         assertEquals(1, tree.getRoot().getValue());
+        assertArrayEquals(new Object[]{1}, tree.bfs());
     }
 
     @Test void testInsertLeftRight() {
@@ -31,30 +36,40 @@ class BinaryTreeTest {
     }
 
     @Test void testDfsPreOrder() {
-        BinaryTree<Integer> tree = buildSampleTree();
-        assertEquals(List.of(1, 2, 4, 5, 3, 6, 7), tree.dfsPreOrder());
+        assertArrayEquals(new Object[]{1, 2, 4, 5, 3, 6, 7}, buildSampleTree().dfsPreOrder());
     }
 
     @Test void testDfsInOrder() {
-        BinaryTree<Integer> tree = buildSampleTree();
-        assertEquals(List.of(4, 2, 5, 1, 6, 3, 7), tree.dfsInOrder());
+        assertArrayEquals(new Object[]{4, 2, 5, 1, 6, 3, 7}, buildSampleTree().dfsInOrder());
     }
 
     @Test void testDfsPostOrder() {
-        BinaryTree<Integer> tree = buildSampleTree();
-        assertEquals(List.of(4, 5, 2, 6, 7, 3, 1), tree.dfsPostOrder());
+        assertArrayEquals(new Object[]{4, 5, 2, 6, 7, 3, 1}, buildSampleTree().dfsPostOrder());
     }
 
     @Test void testBfs() {
-        BinaryTree<Integer> tree = buildSampleTree();
-        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7), tree.bfs());
+        assertArrayEquals(new Object[]{1, 2, 3, 4, 5, 6, 7}, buildSampleTree().bfs());
     }
 
     @Test void testForEachPreOrder() {
         BinaryTree<Integer> tree = buildSampleTree();
-        List<Integer> result = new java.util.ArrayList<>();
-        tree.forEachPreOrder(result::add);
-        assertEquals(List.of(1, 2, 4, 5, 3, 6, 7), result);
+        Object[] result = new Object[tree.size()];
+        int[] i = {0};
+        tree.forEachPreOrder(v -> result[i[0]++] = v);
+        assertArrayEquals(new Object[]{1, 2, 4, 5, 3, 6, 7}, result);
+    }
+
+    @Test void testForEachInOrderAndPostOrder() {
+        BinaryTree<Integer> tree = buildSampleTree();
+        Object[] in = new Object[tree.size()];
+        int[] i = {0};
+        tree.forEachInOrder(v -> in[i[0]++] = v);
+        assertArrayEquals(new Object[]{4, 2, 5, 1, 6, 3, 7}, in);
+
+        Object[] post = new Object[tree.size()];
+        int[] j = {0};
+        tree.forEachPostOrder(v -> post[j[0]++] = v);
+        assertArrayEquals(new Object[]{4, 5, 2, 6, 7, 3, 1}, post);
     }
 
     @Test void testHeightAndSize() {
@@ -63,9 +78,10 @@ class BinaryTreeTest {
         assertEquals(7, tree.size());
     }
 
-    @Test void testInsertLeftNullThrows() {
+    @Test void testInsertNullThrows() {
         BinaryTree<Integer> tree = new BinaryTree<>(1);
         assertThrows(IllegalArgumentException.class, () -> tree.insertLeft(null, 2));
+        assertThrows(IllegalArgumentException.class, () -> tree.insertRight(null, 3));
     }
 
     private BinaryTree<Integer> buildSampleTree() {

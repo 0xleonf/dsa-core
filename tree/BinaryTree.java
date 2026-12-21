@@ -1,7 +1,5 @@
-package com.dsa;
+package tree;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 
 public class BinaryTree<T> {
@@ -14,7 +12,9 @@ public class BinaryTree<T> {
 
         public Node(T value) { this.value = value; }
         public Node(T value, Node<T> left, Node<T> right) {
-            this.value = value; this.left = left; this.right = right;
+            this.value = value;
+            this.left = left;
+            this.right = right;
         }
 
         public T getValue() { return value; }
@@ -42,57 +42,64 @@ public class BinaryTree<T> {
         parent.right = new Node<>(value);
     }
 
-    public List<T> dfsPreOrder() {
-        List<T> result = new ArrayList<>();
-        dfsPreOrder(root, result);
+    public Object[] dfsPreOrder() {
+        Object[] result = new Object[size()];
+        dfsPreOrder(root, result, new int[]{0});
         return result;
     }
-    private void dfsPreOrder(Node<T> node, List<T> result) {
+
+    private void dfsPreOrder(Node<T> node, Object[] result, int[] idx) {
         if (node == null) return;
-        result.add(node.value);
-        dfsPreOrder(node.left, result);
-        dfsPreOrder(node.right, result);
+        result[idx[0]++] = node.value;
+        dfsPreOrder(node.left, result, idx);
+        dfsPreOrder(node.right, result, idx);
     }
 
-    public List<T> dfsInOrder() {
-        List<T> result = new ArrayList<>();
-        dfsInOrder(root, result);
+    public Object[] dfsInOrder() {
+        Object[] result = new Object[size()];
+        dfsInOrder(root, result, new int[]{0});
         return result;
     }
-    private void dfsInOrder(Node<T> node, List<T> result) {
+
+    private void dfsInOrder(Node<T> node, Object[] result, int[] idx) {
         if (node == null) return;
-        dfsInOrder(node.left, result);
-        result.add(node.value);
-        dfsInOrder(node.right, result);
+        dfsInOrder(node.left, result, idx);
+        result[idx[0]++] = node.value;
+        dfsInOrder(node.right, result, idx);
     }
 
-    public List<T> dfsPostOrder() {
-        List<T> result = new ArrayList<>();
-        dfsPostOrder(root, result);
+    public Object[] dfsPostOrder() {
+        Object[] result = new Object[size()];
+        dfsPostOrder(root, result, new int[]{0});
         return result;
     }
-    private void dfsPostOrder(Node<T> node, List<T> result) {
+
+    private void dfsPostOrder(Node<T> node, Object[] result, int[] idx) {
         if (node == null) return;
-        dfsPostOrder(node.left, result);
-        dfsPostOrder(node.right, result);
-        result.add(node.value);
+        dfsPostOrder(node.left, result, idx);
+        dfsPostOrder(node.right, result, idx);
+        result[idx[0]++] = node.value;
     }
 
-    public List<T> bfs() {
-        List<T> result = new ArrayList<>();
+    @SuppressWarnings("unchecked")
+    public Object[] bfs() {
+        int total = size();
+        Object[] result = new Object[total];
         if (root == null) return result;
-        java.util.Queue<Node<T>> queue = new java.util.LinkedList<>();
-        queue.add(root);
-        while (!queue.isEmpty()) {
-            Node<T> node = queue.poll();
-            result.add(node.value);
-            if (node.left != null) queue.add(node.left);
-            if (node.right != null) queue.add(node.right);
+        Node<T>[] queue = new Node[total];
+        int head = 0, tail = 0, idx = 0;
+        queue[tail++] = root;
+        while (head < tail) {
+            Node<T> node = queue[head++];
+            result[idx++] = node.value;
+            if (node.left != null) queue[tail++] = node.left;
+            if (node.right != null) queue[tail++] = node.right;
         }
         return result;
     }
 
     public void forEachPreOrder(Consumer<T> action) { forEachPreOrder(root, action); }
+
     private void forEachPreOrder(Node<T> node, Consumer<T> action) {
         if (node == null) return;
         action.accept(node.value);
@@ -100,24 +107,46 @@ public class BinaryTree<T> {
         forEachPreOrder(node.right, action);
     }
 
+    public void forEachInOrder(Consumer<T> action) { forEachInOrder(root, action); }
+
+    private void forEachInOrder(Node<T> node, Consumer<T> action) {
+        if (node == null) return;
+        forEachInOrder(node.left, action);
+        action.accept(node.value);
+        forEachInOrder(node.right, action);
+    }
+
+    public void forEachPostOrder(Consumer<T> action) { forEachPostOrder(root, action); }
+
+    private void forEachPostOrder(Node<T> node, Consumer<T> action) {
+        if (node == null) return;
+        forEachPostOrder(node.left, action);
+        forEachPostOrder(node.right, action);
+        action.accept(node.value);
+    }
+
     public int height() { return height(root); }
+
     private int height(Node<T> node) {
         if (node == null) return -1;
         return 1 + Math.max(height(node.left), height(node.right));
     }
 
     public int size() { return size(root); }
+
     private int size(Node<T> node) {
         if (node == null) return 0;
         return 1 + size(node.left) + size(node.right);
     }
 
-    @Override public String toString() {
+    @Override
+    public String toString() {
         if (root == null) return "Empty";
         StringBuilder sb = new StringBuilder();
         toString(root, "", true, sb);
         return sb.toString();
     }
+
     private void toString(Node<T> node, String prefix, boolean isLast, StringBuilder sb) {
         if (node == null) return;
         sb.append(prefix).append(isLast ? "└── " : "├── ").append(node.value).append("\n");
