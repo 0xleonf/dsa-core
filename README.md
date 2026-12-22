@@ -13,7 +13,8 @@ Standalone Java data structures and algorithms library built from scratch with *
 - [Design Constraints](#design-constraints)
 - [Project Structure](#project-structure)
 - [Requirements](#requirements)
-- [Installation & Building](#installation--building)
+- [Using the `.jar` Library](#using-the-jar-library)
+- [Building the `.jar` from Source](#building-the-jar-from-source)
 - [API Reference](#api-reference)
   - [linkedlist](#linkedlist)
   - [tree](#tree)
@@ -38,6 +39,8 @@ Standalone Java data structures and algorithms library built from scratch with *
 
 ```text
 dsa-core/
+├── .github/workflows/
+│   └── release.yml
 ├── linkedlist/
 │   ├── LinkedList.java
 │   ├── SinglyLinkedList.java
@@ -73,33 +76,116 @@ dsa-core/
 
 | Tool | Version | Purpose |
 |---|---|---|
-| JDK (`javac`, `java`) | 17+ | Compile & run library (verified on JDK 25) |
-| JUnit Platform Console Standalone | 1.10.2 | Running unit tests only (`lib/`) |
+| JDK (`javac`, `java`) | 17+ | Required to use the `.jar` or build from source (verified on JDK 25) |
+| `dsa-core-<version>.jar` | Latest release | Prebuilt library from [GitHub Releases](https://github.com/0xleonf/dsa-core/releases) |
+| JUnit Platform Console Standalone | 1.10.2 | Optional — running unit tests only (`lib/`) |
+
+Verify Java is installed:
+
+```powershell
+java -version
+javac -version
+```
 
 ---
 
-## Installation & Building
+## Using the `.jar` Library
 
-### Compile Library Classes Only (No Tests)
+### 1. Prepare Your Project
+
+1. Download `dsa-core-1.1.0.jar` (or latest version) from [GitHub Releases](https://github.com/0xleonf/dsa-core/releases).
+2. Create a project folder and place the `.jar` inside a `lib/` subfolder:
+
+```text
+my-project/
+├── lib/
+│   └── dsa-core-1.1.0.jar
+└── Main.java
+```
+
+### 2. Write Your Code (`Main.java`)
+
+```java
+import linkedlist.DoublyLinkedList;
+import linkedlist.LinkedList;
+import tree.BinaryTree;
+import graph.Graph;
+import sorting.Sorting;
+import searching.Searching;
+
+public class Main {
+    public static void main(String[] args) {
+        // Linked List
+        LinkedList<Integer> list = new DoublyLinkedList<>();
+        list.addLast(1);
+        list.addLast(2);
+        list.addFirst(0);
+        System.out.println("List: " + list);
+
+        // Binary Tree
+        BinaryTree<Integer> tree = new BinaryTree<>(1);
+        tree.insertLeft(tree.getRoot(), 2);
+        tree.insertRight(tree.getRoot(), 3);
+        System.out.println("In-order: " + java.util.Arrays.toString(tree.dfsInOrder()));
+
+        // Graph + MST
+        Graph<String> g = new Graph<>(false);
+        g.addEdge("A", "B", 4);
+        g.addEdge("A", "C", 2);
+        g.addEdge("B", "C", 1);
+        System.out.println("Kruskal edges: " + g.kruskal().length);
+
+        // Sorting & Searching
+        Integer[] arr = {64, 25, 12, 22, 11};
+        Sorting.mergeSort(arr);
+        System.out.println("Index of 22: " + Searching.binarySearch(arr, 22));
+    }
+}
+```
+
+### 3. Compile & Run
+
+**Windows (PowerShell / CMD):**
+
+```powershell
+javac -cp lib\dsa-core-1.1.0.jar Main.java
+java -cp ".;lib\dsa-core-1.1.0.jar" Main
+```
+
+**Linux / macOS:**
+
+```bash
+javac -cp lib/dsa-core-1.1.0.jar Main.java
+java -cp ".:lib/dsa-core-1.1.0.jar" Main
+```
+
+### 4. Using in an IDE (Optional)
+
+- **VS Code / VSCodium**: Install *Extension Pack for Java* → open `my-project/` → in **JAVA PROJECTS → Referenced Libraries**, click `+` and select `lib/dsa-core-1.1.0.jar`.
+- **IntelliJ IDEA**: **File → Project Structure → Libraries → `+` → Java** → select `lib/dsa-core-1.1.0.jar`.
+- **Eclipse**: Right-click project → **Build Path → Configure Build Path → Libraries → Add External JARs...** → select `lib/dsa-core-1.1.0.jar`.
+
+---
+
+## Building the `.jar` from Source
+
+If you prefer building locally instead of downloading from Releases:
 
 ```powershell
 $sources = Get-ChildItem linkedlist,tree,graph,sorting,searching -Filter *.java |
            Where-Object { $_.Name -notlike '*Test.java' } |
            ForEach-Object { $_.FullName }
 javac -d out $sources
+jar cf dsa-core-1.1.0.jar -C out .
 ```
 
-### Package as a Reusable JAR
+### Automated Releases
+
+Every tag matching `v*` triggers [.github/workflows/release.yml](.github/workflows/release.yml), which compiles the library on JDK 17, runs all JUnit 5 tests, packages `dsa-core-<version>.jar`, and publishes it to [GitHub Releases](https://github.com/0xleonf/dsa-core/releases).
 
 ```powershell
-jar cf dsa-core.jar -C out .
-```
-
-### Consume from Another Project
-
-```powershell
-javac -cp dsa-core.jar Main.java
-java -cp ".;dsa-core.jar" Main
+git tag -a v1.2.0 -m "Release v1.2.0"
+git push origin v1.2.0
 ```
 
 ---
