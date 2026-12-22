@@ -1,7 +1,7 @@
 # dsa-core
 
 [![Java](https://img.shields.io/badge/Java-17%2B-orange)](#requirements)
-[![Tests](https://img.shields.io/badge/Tests-JUnit%205%20(41%20passing)-brightgreen)](#testing)
+[![Tests](https://img.shields.io/badge/Tests-JUnit%205%20(53%20passing)-brightgreen)](#testing)
 [![Dependencies](https://img.shields.io/badge/Runtime%20Dependencies-None-blue)](#design-constraints)
 
 Standalone Java data structures and algorithms library built from scratch with **zero runtime dependencies** and **no built-in `java.util` collection types**.
@@ -17,6 +17,8 @@ Standalone Java data structures and algorithms library built from scratch with *
 - [Building the `.jar` from Source](#building-the-jar-from-source)
 - [API Reference](#api-reference)
   - [linkedlist](#linkedlist)
+  - [stack](#stack)
+  - [queue](#queue)
   - [tree](#tree)
   - [graph](#graph)
   - [sorting](#sorting)
@@ -31,7 +33,7 @@ Standalone Java data structures and algorithms library built from scratch with *
 - **No `java.util` data structures**: none of `List`, `ArrayList`, `LinkedList`, `Map`, `HashMap`, `Set`, `HashSet`, `Queue`, `Deque`, `ArrayDeque`, `PriorityQueue`, `Arrays`, or `Collections` are used anywhere in the library or tests.
 - Allowed standard JDK utilities only: `java.util.Iterator`, `java.util.NoSuchElementException`, `java.util.Objects`, `java.util.function.Consumer`.
 - Collection/traversal return values use plain arrays (`Object[]` or typed inner-class arrays such as `Edge<T>[]`, `Distance<T>[]`, `MstEdge<T>[]`).
-- Each package directory is **self-contained** with no cross-package dependencies.
+- Each package directory is **self-contained**, except `stack` and `queue` which depend on `linkedlist.LinkedList<T>` (and `linkedlist.SinglyLinkedList<T>` as default backing list).
 
 ---
 
@@ -48,6 +50,14 @@ dsa-core/
 │   ├── CircularSinglyLinkedList.java
 │   ├── CircularDoublyLinkedList.java
 │   ├── LinkedListTest.java
+│   └── README.md
+├── stack/
+│   ├── Stack.java
+│   ├── StackTest.java
+│   └── README.md
+├── queue/
+│   ├── Queue.java
+│   ├── QueueTest.java
 │   └── README.md
 ├── tree/
 │   ├── BinaryTree.java
@@ -172,7 +182,7 @@ java -cp ".:lib/dsa-core-1.1.0.jar" Main
 If you prefer building locally instead of downloading from Releases:
 
 ```powershell
-$sources = Get-ChildItem linkedlist,tree,graph,sorting,searching -Filter *.java |
+$sources = Get-ChildItem linkedlist,stack,queue,tree,graph,sorting,searching -Filter *.java |
            Where-Object { $_.Name -notlike '*Test.java' } |
            ForEach-Object { $_.FullName }
 javac -d out $sources
@@ -247,6 +257,50 @@ ring.addLast("A"); ring.addLast("B"); ring.addLast("C");
 ring.rotateForward();                                 // ["B", "C", "A"]
 ring.rotateBackward();                                // ["A", "B", "C"]
 ```
+
+---
+
+### `stack`
+
+See [stack/README.md](stack/README.md).
+
+`stack.Stack<T> implements Iterable<T>` — LIFO stack backed by `linkedlist.LinkedList<T>` (defaults to `SinglyLinkedList<T>`).
+
+**Constructors**:
+- `new Stack<>()` — uses `SinglyLinkedList<T>`
+- `new Stack<>(LinkedList<T> backingList)` — uses any `LinkedList<T>` implementation
+
+| Signature | Time | Notes |
+|---|---|---|
+| `void push(T value)` | O(1) | Delegates to `addFirst` |
+| `T pop()` | O(1) | Delegates to `removeFirst`; throws `NoSuchElementException` when empty |
+| `T peek()` | O(1) | Delegates to `getFirst`; throws `NoSuchElementException` when empty |
+| `boolean contains(T value)` | O(n) | Supports `null` values |
+| `int size()` / `boolean isEmpty()` / `void clear()` | O(1) | — |
+| `Object[] toArray()` | O(n) | Top-to-bottom order |
+| `Iterator<T> iterator()` | O(1) step | Top-to-bottom order |
+
+---
+
+### `queue`
+
+See [queue/README.md](queue/README.md).
+
+`queue.Queue<T> implements Iterable<T>` — FIFO queue backed by `linkedlist.LinkedList<T>` (defaults to `SinglyLinkedList<T>`).
+
+**Constructors**:
+- `new Queue<>()` — uses `SinglyLinkedList<T>`
+- `new Queue<>(LinkedList<T> backingList)` — uses any `LinkedList<T>` implementation
+
+| Signature | Time | Notes |
+|---|---|---|
+| `void enqueue(T value)` | O(1) | Delegates to `addLast` |
+| `T dequeue()` | O(1) | Delegates to `removeFirst`; throws `NoSuchElementException` when empty |
+| `T peek()` | O(1) | Delegates to `getFirst`; throws `NoSuchElementException` when empty |
+| `boolean contains(T value)` | O(n) | Supports `null` values |
+| `int size()` / `boolean isEmpty()` / `void clear()` | O(1) | — |
+| `Object[] toArray()` | O(n) | Front-to-back order |
+| `Iterator<T> iterator()` | O(1) step | Front-to-back order |
 
 ---
 
@@ -428,11 +482,13 @@ int b = Searching.binarySearch(sorted, 7);      // 3
 
 ## Testing
 
-All 5 packages include JUnit 5 test suites (41 tests total):
+All 7 packages include JUnit 5 test suites (53 tests total):
 
 | Suite | Tests | Coverage |
 |---|---|---|
 | `linkedlist.LinkedListTest` | 8 | Empty, single, add/get/remove, bounds, null values, reverse/reuse, iterator, rotate, `toString` |
+| `stack.StackTest` | 6 | Default & all 4 `LinkedList` implementations, null backing-list guard, LIFO, null values, clear, iterator |
+| `queue.QueueTest` | 6 | Default & all 4 `LinkedList` implementations, null backing-list guard, FIFO, null values, clear, iterator |
 | `tree.BinaryTreeTest` | 11 | Empty, single, insert left/right, null guards, Pre/In/Post DFS, BFS, `forEach*`, height, size |
 | `graph.GraphTest` | 13 | Directed/undirected, weighted edges, remove edge/vertex, DFS/BFS, shortest path, Dijkstra, Prim, Kruskal, edge cases |
 | `sorting.SortingTest` | 7 | All 6 sorts across null, empty, single, sorted, reversed, duplicates, negative/mixed ints, strings |
@@ -441,7 +497,7 @@ All 5 packages include JUnit 5 test suites (41 tests total):
 ### Run Full Suite
 
 ```powershell
-javac -cp lib\junit-platform-console-standalone-1.10.2.jar -d out linkedlist\*.java tree\*.java graph\*.java sorting\*.java searching\*.java
+javac -cp lib\junit-platform-console-standalone-1.10.2.jar -d out linkedlist\*.java stack\*.java queue\*.java tree\*.java graph\*.java sorting\*.java searching\*.java
 java -jar lib\junit-platform-console-standalone-1.10.2.jar execute -cp out --scan-class-path
 ```
 

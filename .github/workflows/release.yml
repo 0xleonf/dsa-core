@@ -23,7 +23,7 @@ jobs:
       - name: Compile library
         run: |
           mkdir -p build/classes
-          find linkedlist tree graph sorting searching -name '*.java' ! -name '*Test.java' > sources.txt
+          find linkedlist stack queue tree graph sorting searching -name '*.java' ! -name '*Test.java' > sources.txt
           javac -d build/classes @sources.txt
 
       - name: Run JUnit tests
@@ -31,7 +31,7 @@ jobs:
           mkdir -p lib build/test-classes
           curl -sSL -o lib/junit-platform-console-standalone-1.10.2.jar \
             https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.10.2.jar
-          find linkedlist tree graph sorting searching -name '*.java' > all-sources.txt
+          find linkedlist stack queue tree graph sorting searching -name '*.java' > all-sources.txt
           javac -cp lib/junit-platform-console-standalone-1.10.2.jar -d build/test-classes @all-sources.txt
           java -jar lib/junit-platform-console-standalone-1.10.2.jar execute -cp build/test-classes --scan-class-path
 
