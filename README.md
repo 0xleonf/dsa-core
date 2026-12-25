@@ -15,7 +15,7 @@ Standalone Java data structures and algorithms library built from scratch with *
 - [Requirements](#requirements)
 - [Using the `.jar` Library](#using-the-jar-library)
 - [Building the `.jar` from Source](#building-the-jar-from-source)
-- [API Reference](#api-reference)
+- [API Documentation](#api-documentation)
   - [linkedlist](#linkedlist)
   - [stack](#stack)
   - [queue](#queue)
@@ -200,20 +200,20 @@ git push origin v1.2.0
 
 ---
 
-## API Reference
+## API Documentation
 
 ### `linkedlist`
 
-See [linkedlist/README.md](linkedlist/README.md).
+See full package docs in [linkedlist/README.md](linkedlist/README.md).
 
-**Implementations** (all implement `linkedlist.LinkedList<T> extends Iterable<T>`):
+**Implementations** (all implement `linkedlist.LinkedList<T> extends Iterable<T>` and expose a no-argument constructor):
 
-| Class | Internal Pointers | Extra Methods |
-|---|---|---|
-| `SinglyLinkedList<T>` | `head`, `tail` | — |
-| `DoublyLinkedList<T>` | `head`, `tail` | `Object[] toArrayReverse()` |
-| `CircularSinglyLinkedList<T>` | `tail` (`tail.next` is head) | `void rotate()` |
-| `CircularDoublyLinkedList<T>` | `head` (`head.prev` is tail) | `void rotateForward()`, `void rotateBackward()`, `Object[] toArrayReverse()` |
+| Class | Internal Pointers | Extra Methods | `toString()` Example |
+|---|---|---|---|
+| `SinglyLinkedList<T>` | `head`, `tail` | — | `[1 -> 2 -> 3]` |
+| `DoublyLinkedList<T>` | `head`, `tail` | `Object[] toArrayReverse()` | `[1 <-> 2 <-> 3]` |
+| `CircularSinglyLinkedList<T>` | `tail` (`tail.next` is head) | `void rotate()` | `[1 -> 2 -> 3 (cycle)]` |
+| `CircularDoublyLinkedList<T>` | `head` (`head.prev` is tail) | `void rotateForward()`, `void rotateBackward()`, `Object[] toArrayReverse()` | `[1 <-> 2 <-> 3 (cycle)]` |
 
 **Note**: `linkedlist.LinkedList` shares its simple name with `java.util.LinkedList`; import only `linkedlist.LinkedList` or use the fully qualified name if both appear in the same file.
 
@@ -223,10 +223,10 @@ See [linkedlist/README.md](linkedlist/README.md).
 |---|---|---|---|---|
 | `void addFirst(T value)` | O(1) | O(1) | O(1) | O(1) |
 | `void addLast(T value)` | O(1) | O(1) | O(1) | O(1) |
-| `void addAt(int index, T value)` | O(n) | O(n) | O(n) | O(n) |
+| `void addAt(int index, T value)` | O(n) | O(n)* | O(n) | O(n)* |
 | `T removeFirst()` | O(1) | O(1) | O(1) | O(1) |
 | `T removeLast()` | O(n) | O(1) | O(n) | O(1) |
-| `T removeAt(int index)` | O(n) | O(n) | O(n) | O(n) |
+| `T removeAt(int index)` | O(n) | O(n)* | O(n) | O(n)* |
 | `T get(int index)` | O(n) | O(n)* | O(n) | O(n)* |
 | `T getFirst()` / `T getLast()` | O(1) | O(1) | O(1) | O(1) |
 | `int indexOf(T value)` | O(n) | O(n) | O(n) | O(n) |
@@ -249,26 +249,26 @@ list.addFirst(1);
 list.addLast(3);
 list.addAt(1, 2);
 list.reverse();
-Object[] forward = list.toArray();                    // [3, 2, 1]
+Object[] forward = list.toArray();                                   // [3, 2, 1]
 Object[] back = ((DoublyLinkedList<Integer>) list).toArrayReverse(); // [1, 2, 3]
 
 CircularDoublyLinkedList<String> ring = new CircularDoublyLinkedList<>();
 ring.addLast("A"); ring.addLast("B"); ring.addLast("C");
-ring.rotateForward();                                 // ["B", "C", "A"]
-ring.rotateBackward();                                // ["A", "B", "C"]
+ring.rotateForward();                                                // ["B", "C", "A"]
+ring.rotateBackward();                                               // ["A", "B", "C"]
 ```
 
 ---
 
 ### `stack`
 
-See [stack/README.md](stack/README.md).
+See full package docs in [stack/README.md](stack/README.md).
 
-`stack.Stack<T> implements Iterable<T>` — LIFO stack backed by `linkedlist.LinkedList<T>` (defaults to `SinglyLinkedList<T>`).
+`public class Stack<T> implements Iterable<T>` — LIFO stack backed by `linkedlist.LinkedList<T>` (defaults to `SinglyLinkedList<T>`).
 
 **Constructors**:
-- `new Stack<>()` — uses `SinglyLinkedList<T>`
-- `new Stack<>(LinkedList<T> backingList)` — uses any `LinkedList<T>` implementation
+- `public Stack()` — uses `SinglyLinkedList<T>`
+- `public Stack(LinkedList<T> backingList)` — uses any `LinkedList<T>` implementation; throws `NullPointerException` if `backingList` is `null`
 
 | Signature | Time | Notes |
 |---|---|---|
@@ -279,18 +279,19 @@ See [stack/README.md](stack/README.md).
 | `int size()` / `boolean isEmpty()` / `void clear()` | O(1) | — |
 | `Object[] toArray()` | O(n) | Top-to-bottom order |
 | `Iterator<T> iterator()` | O(1) step | Top-to-bottom order |
+| `String toString()` | O(n) | Delegates to backing list's `toString()` |
 
 ---
 
 ### `queue`
 
-See [queue/README.md](queue/README.md).
+See full package docs in [queue/README.md](queue/README.md).
 
-`queue.Queue<T> implements Iterable<T>` — FIFO queue backed by `linkedlist.LinkedList<T>` (defaults to `SinglyLinkedList<T>`).
+`public class Queue<T> implements Iterable<T>` — FIFO queue backed by `linkedlist.LinkedList<T>` (defaults to `SinglyLinkedList<T>`).
 
 **Constructors**:
-- `new Queue<>()` — uses `SinglyLinkedList<T>`
-- `new Queue<>(LinkedList<T> backingList)` — uses any `LinkedList<T>` implementation
+- `public Queue()` — uses `SinglyLinkedList<T>`
+- `public Queue(LinkedList<T> backingList)` — uses any `LinkedList<T>` implementation; throws `NullPointerException` if `backingList` is `null`
 
 | Signature | Time | Notes |
 |---|---|---|
@@ -301,27 +302,30 @@ See [queue/README.md](queue/README.md).
 | `int size()` / `boolean isEmpty()` / `void clear()` | O(1) | — |
 | `Object[] toArray()` | O(n) | Front-to-back order |
 | `Iterator<T> iterator()` | O(1) step | Front-to-back order |
+| `String toString()` | O(n) | Delegates to backing list's `toString()` |
 
 ---
 
 ### `tree`
 
-See [tree/README.md](tree/README.md).
+See full package docs in [tree/README.md](tree/README.md).
 
 **Classes**:
 - `tree.BinaryTree<T>`
-- `tree.BinaryTree.Node<T>` (`getValue()`, `getLeft()`, `getRight()`, `setLeft(Node<T>)`, `setRight(Node<T>)`)
+- `tree.BinaryTree.Node<T>`
+  - Constructors: `Node(T value)`, `Node(T value, Node<T> left, Node<T> right)`
+  - Methods: `getValue()`, `getLeft()`, `getRight()`, `setLeft(Node<T>)`, `setRight(Node<T>)`
 
-**Constructors**:
-- `new BinaryTree<>()` — empty tree
-- `new BinaryTree<>(T rootValue)` — single-node tree
-- `new BinaryTree<>(Node<T> root)` — wraps existing node hierarchy
+**Constructors (`BinaryTree<T>`)**:
+- `public BinaryTree()` — empty tree
+- `public BinaryTree(T rootValue)` — single-node tree
+- `public BinaryTree(Node<T> root)` — wraps existing node hierarchy
 
 **Method Signatures & Complexity**:
 
 | Signature | Order / Behavior | Time | Space |
 |---|---|---|---|
-| `Node<T> getRoot()` / `void setRoot(Node<T>)` | Root accessor/mutator | O(1) | O(1) |
+| `Node<T> getRoot()` / `void setRoot(Node<T> root)` | Root accessor/mutator | O(1) | O(1) |
 | `boolean isEmpty()` | `root == null` | O(1) | O(1) |
 | `void insertLeft(Node<T> parent, T value)` | Replaces left child of `parent` | O(1) | O(1) |
 | `void insertRight(Node<T> parent, T value)` | Replaces right child of `parent` | O(1) | O(1) |
@@ -334,7 +338,7 @@ See [tree/README.md](tree/README.md).
 | `void forEachPostOrder(Consumer<T> action)` | Callback, Left → Right → Root | O(n) | O(h) |
 | `int height()` | `-1` if empty, `0` for single node | O(n) | O(h) |
 | `int size()` | Node count | O(n) | O(h) |
-| `String toString()` | Unicode box-drawing representation | O(n) | O(n) |
+| `String toString()` | Unicode box-drawing representation (`"Empty"` if empty) | O(n) | O(n) |
 
 ```java
 import tree.BinaryTree;
@@ -353,18 +357,18 @@ Object[] bfs  = tree.bfs();          // [1, 2, 3]
 
 ### `graph`
 
-See [graph/README.md](graph/README.md).
+See full package docs in [graph/README.md](graph/README.md).
 
 Implemented using manual singly linked vertex lists and per-vertex singly linked adjacency edge lists.
 
 **Constructors**:
-- `new Graph<>()` — undirected weighted graph
-- `new Graph<>(boolean directed)` — directed or undirected weighted graph
+- `public Graph()` — undirected weighted graph
+- `public Graph(boolean directed)` — directed or undirected weighted graph
 
 **Public Inner Types**:
-- `Graph.Edge<T>` — `T getTarget()`, `double getWeight()`, `equals`, `hashCode`
-- `Graph.Distance<T>` — `T getVertex()`, `double getDistance()`
-- `Graph.MstEdge<T>` — `T getFrom()`, `T getTo()`, `double getWeight()`, `toString`
+- `Graph.Edge<T>` — `new Edge<>(T target, double weight)`, `T getTarget()`, `double getWeight()`, `equals`, `hashCode`
+- `Graph.Distance<T>` — `new Distance<>(T vertex, double distance)`, `T getVertex()`, `double getDistance()`
+- `Graph.MstEdge<T>` — `new MstEdge<>(T from, T to, double weight)`, `T getFrom()`, `T getTo()`, `double getWeight()`, `toString()`
 
 **Method Signatures & Complexity**:
 
@@ -391,6 +395,7 @@ Implemented using manual singly linked vertex lists and per-vertex singly linked
 | `Distance<T>[] dijkstra(T start)` | O(V² + E) | Non-negative edge weights; unreachable = `Double.POSITIVE_INFINITY` |
 | `MstEdge<T>[] prim(T start)` | O(V² + E) | Undirected only; covers reachable component from `start` |
 | `MstEdge<T>[] kruskal()` | O(E²) | Undirected only; insertion sort + DSU (path halving & union by rank) |
+| `String toString()` | O(V + E) | Adjacency list string (shows weights when `!= 1.0`) |
 
 *Note: Complexity reflects linear vertex-index lookups (`indexOf`) used in place of `HashMap`.*
 
@@ -413,18 +418,18 @@ Graph.MstEdge<String>[] kruskalMst = g.kruskal();
 
 ### `sorting`
 
-See [sorting/README.md](sorting/README.md).
+See full package docs in [sorting/README.md](sorting/README.md).
 
 Non-instantiable utility class `sorting.Sorting`. All methods sort **in place** on `<T extends Comparable<T>> T[]`.
 
 | Signature | Best | Average | Worst | Extra Space | Stable | Implementation Detail |
 |---|---|---|---|---|---|---|
-| `bubbleSort(T[] arr)` | O(n) | O(n²) | O(n²) | O(1) | Yes | Early-exit `swapped` flag |
-| `insertionSort(T[] arr)` | O(n) | O(n²) | O(n²) | O(1) | Yes | Shift-based insertion |
-| `selectionSort(T[] arr)` | O(n²) | O(n²) | O(n²) | O(1) | No | At most `n - 1` swaps |
-| `shellSort(T[] arr)` | O(n log n) | O(n^1.5) | O(n²) | O(1) | No | Halving gap sequence (`n / 2`) |
-| `mergeSort(T[] arr)` | O(n log n) | O(n log n) | O(n log n) | O(n) | Yes | Single auxiliary array allocated once |
-| `quickSort(T[] arr)` | O(n log n) | O(n log n) | O(n²) | O(log n) | No | Hoare-style partition, middle pivot |
+| `static <T extends Comparable<T>> void bubbleSort(T[] arr)` | O(n) | O(n²) | O(n²) | O(1) | Yes | Early-exit `swapped` flag |
+| `static <T extends Comparable<T>> void insertionSort(T[] arr)` | O(n) | O(n²) | O(n²) | O(1) | Yes | Shift-based insertion |
+| `static <T extends Comparable<T>> void selectionSort(T[] arr)` | O(n²) | O(n²) | O(n²) | O(1) | No | At most `n - 1` swaps |
+| `static <T extends Comparable<T>> void shellSort(T[] arr)` | O(n log n) | O(n^1.5) | O(n²) | O(1) | No | Halving gap sequence (`n / 2`) |
+| `static <T extends Comparable<T>> void mergeSort(T[] arr)` | O(n log n) | O(n log n) | O(n log n) | O(n) | Yes | Single auxiliary array allocated once |
+| `static <T extends Comparable<T>> void quickSort(T[] arr)` | O(n log n) | O(n log n) | O(n²) | O(log n) | No | Hoare-style partition, middle pivot |
 
 ```java
 import sorting.Sorting;
@@ -440,14 +445,14 @@ Sorting.quickSort(words); // ["apple", "banana", "orange", "pear"]
 
 ### `searching`
 
-See [searching/README.md](searching/README.md).
+See full package docs in [searching/README.md](searching/README.md).
 
 Non-instantiable utility class `searching.Searching`. Returns zero-based index or `-1` if not found.
 
 | Signature | Time | Space | Precondition |
 |---|---|---|---|
-| `<T> int linearSearch(T[] arr, T target)` | O(n) | O(1) | Any array (supports `null` elements and target) |
-| `<T extends Comparable<T>> int binarySearch(T[] arr, T target)` | O(log n) | O(1) | Array must be sorted in ascending order |
+| `static <T> int linearSearch(T[] arr, T target)` | O(n) | O(1) | Any array (supports `null` elements and target) |
+| `static <T extends Comparable<T>> int binarySearch(T[] arr, T target)` | O(log n) | O(1) | Array must be sorted in ascending order |
 
 ```java
 import searching.Searching;
@@ -470,13 +475,18 @@ int b = Searching.binarySearch(sorted, 7);      // 3
 | `LinkedList` | `addAt` with `index < 0` or `index > size` | Throws `IndexOutOfBoundsException` |
 | `LinkedList` | `next()` when iterator exhausted | Throws `NoSuchElementException` |
 | `LinkedList` | `null` elements stored and searched | Supported via `Objects.equals` |
+| `Stack` / `Queue` | `new Stack<>(null)` / `new Queue<>(null)` | Throws `NullPointerException("Backing list cannot be null")` |
 | `BinaryTree` | `insertLeft(null, v)` / `insertRight(null, v)` | Throws `IllegalArgumentException` |
+| `BinaryTree` | `forEach*(null)` on non-empty tree | Throws `NullPointerException` |
 | `Graph` | `prim(start)` / `kruskal()` on directed graph | Throws `IllegalStateException` |
 | `Graph` | Traversal / `dijkstra` / `prim` with unknown start vertex | Returns empty array |
 | `Graph` | `shortestPath` with unknown or unreachable vertex | Returns empty array |
-| `Sorting` | `arr == null` or `arr.length <= 1` | No-op return (elements must be non-null) |
+| `Graph` | `forEachDfs` / `forEachBfs` with `null` `action` on non-empty traversal | Throws `NullPointerException` |
+| `Sorting` | `arr == null` or `arr.length <= 1` | No-op return |
+| `Sorting` | Any `null` element when `arr.length > 1` | Throws `NullPointerException` |
 | `Searching` | `linearSearch(null, x)` | Returns `-1` |
 | `Searching` | `binarySearch(null, x)` or `binarySearch(arr, null)` | Returns `-1` |
+| `Searching` | `binarySearch` comparing a `null` element in `arr` | Throws `NullPointerException` |
 
 ---
 
